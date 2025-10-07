@@ -1,0 +1,19 @@
+# Gradle/IDE
+.gradle/
+local.properties
+/.idea/
+/build/
+/app/build/
+captures/
+.externalNativeBuild/
+
+# Keystore
+*.jks
+*.keystore
+keystore/
+**/*.keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
