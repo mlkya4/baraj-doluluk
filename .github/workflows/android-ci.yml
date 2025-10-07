@@ -4,41 +4,27 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-<<<<<<< HEAD
-=======
 
-    # Eğer projen 'gradlew' başka bir klasördeyse burayı o klasöre çevir.
-    # Örn: working-directory: BarajDoluluk
+    # Proje kökünde çalışıyoruz (gradlew burada).
     defaults:
       run:
         shell: bash
         working-directory: .
 
->>>>>>> origin/main
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-<<<<<<< HEAD
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distr
-=======
-      - name: Print tree (debug)
-        run: |
-          pwd
-          ls -la
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
           cache: gradle
 
       - name: Set up Android SDK
@@ -52,17 +38,15 @@ jobs:
       - name: Validate Gradle Wrapper
         uses: gradle/actions/wrapper-validation@v4
 
-      - name: Grant execute permission for gradlew
+      - name: Make gradlew executable
         run: chmod +x ./gradlew
 
       - name: Build Debug APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+        run: ./gradlew --no-daemon clean :app:assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          # Proje alt klasördeyse yolu da güncelle:
-          # Örn: BarajDoluluk/app/build/outputs/apk/debug/app-debug.apk
+          name: app-debug.apk
           path: app/build/outputs/apk/debug/app-debug.apk
->>>>>>> origin/main
+          if-no-files-found: error
