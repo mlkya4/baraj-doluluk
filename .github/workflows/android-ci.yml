@@ -4,17 +4,16 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-  workflow_dispatch:
+    branches: [ "main" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    # Proje kökünde çalışıyoruz (gradlew burada).
-    defaults:
-      run:
-        shell: bash
-        working-directory: .
+    # Proje kökte değilse şu bloğu açıp klasör adını gir:
+    # defaults:
+    #   run:
+    #     working-directory: .
 
     steps:
       - name: Checkout
@@ -25,28 +24,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+          cache: 'gradle'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      # 'yes' komutu lisanslar bitince SIGPIPE alır; exit code'u bastırıyoruz.
+      - name: Accept SDK licenses
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+
       - name: Install SDK packages (API 35 / Build-Tools 35.0.0)
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Validate Gradle Wrapper
         uses: gradle/actions/wrapper-validation@v4
 
-      - name: Make gradlew executable
+      - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
       - name: Build Debug APK
-        run: ./gradlew --no-daemon clean :app:assembleDebug
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Upload Debug APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug.apk
+          name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
