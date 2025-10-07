@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,11 +20,21 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      # Android SDK kur
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      # Lisansları kabul et ve gerekli paketleri indir
+      - name: Install SDK packages (API 35 / Build-Tools 35.0.0)
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew :app:assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
